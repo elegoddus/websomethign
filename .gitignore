@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+check_profiles.js
+delete_services.js
+seed_users.js
+test_booking.js
