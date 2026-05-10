@@ -187,7 +187,7 @@ export function CreateRoomModal({
                     className="w-full h-2 bg-foreground/10 rounded-lg appearance-none cursor-pointer accent-blue-500"
                   />
                 </div>
-                <p className="text-[10px] text-foreground/40 mt-1 ml-1 leading-tight">
+                <p className="text-xs text-foreground/50 mt-2 ml-1 leading-tight">
                   Nếu có {cancelThreshold}% người tham gia bấm Rút lui, phòng sẽ tự động hủy ẩn danh để bảo mật thông tin người hủy cuối cùng.
                 </p>
               </div>

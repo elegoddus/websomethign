@@ -35,9 +35,9 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem("language", lang);
   };
 
-  const t = (key: keyof Translations) => {
-    const dict = language === "en" ? en : vi;
-    return dict[key] || key;
+  const t = (key: keyof Translations | string) => {
+    const dict: Record<string, string> = language === "en" ? en : vi;
+    return dict[key as string] || key;
   };
 
   return (

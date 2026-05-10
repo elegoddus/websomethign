@@ -5,6 +5,8 @@ import { motion } from "framer-motion";
 import { Coffee, Code, Gamepad, CalendarPlus, ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 
+import { useI18n } from "@/i18n/I18nProvider";
+
 const getIcon = (iconName: string) => {
   const iconProps = { className: "w-8 h-8" };
   switch (iconName) {
@@ -17,9 +19,19 @@ const getIcon = (iconName: string) => {
 
 export default function ServiceClientWrapper({ services }: { services: any[] }) {
   const router = useRouter();
+  const { t } = useI18n();
 
   return (
     <>
+      <div className="mb-12 text-center">
+        <h1 className="text-4xl md:text-5xl font-bold tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-foreground to-foreground/40 mb-4">
+          {t("services.title") || "Tính Năng Web"}
+        </h1>
+        <p className="text-lg text-foreground/50 max-w-2xl mx-auto">
+          {t("services.desc") || "Ở đây có vài tính năng vớ vẩn mà thằng làm web ngẫu hứng thêm vào, có thể có ích hoặc không, cảm ơn đã ghé qua."}
+        </p>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {services.map((service, idx) => (
           <motion.div

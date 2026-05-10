@@ -8,8 +8,7 @@ import { useShader, useResourcePack } from "@/engine/MinecraftEngine";
 
 export function ShaderRenderer() {
   const { level } = usePerformance();
-  const { activeShader, activePack } = useShader(); // Wait, activePack is from useResourcePack
-  // let me check the hook, yes useResourcePack
+  const { activeShader } = useShader();
   const { activePack: pack } = useResourcePack();
 
   if (pack === "sketch") {

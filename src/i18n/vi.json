@@ -17,6 +17,7 @@
   "home.story.4": "Cảm ơn bạn. Nếu có phần nào mượn ý tưởng hay copy từ web khác thì xin lỗi nha, ''hỌc HỎi'' mà",
   "home.story.5": "Nếu bạn thấy có điều gì cần feedback thì cứ liên hệ Trường nhé.",
   "home.story.next": "Tiếp tục",
+  "home.enter_lab": "Vào Phòng Thí Nghiệm",
   "home.view_portfolio": "Xem Hồ Sơ (CV)",
   "hangouts.title": "Quản lý Cuộc Hẹn",
   "hangouts.desc": "Tạo kèo mới, xem danh sách đang tham gia và lịch sử hủy kèo.",
@@ -42,5 +43,7 @@
   "profile.logout": "Đăng xuất",
   "profile.update": "Cập nhật",
   "profile.updating": "Đang cập nhật...",
-  "profile.success": "Cập nhật thông tin thành công!"
+  "profile.success": "Cập nhật thông tin thành công!",
+  "services.title": "Tính Năng Web",
+  "services.desc": "Ở đây có vài tính năng vớ vẩn mà thằng làm web ngẫu hứng thêm vào, có thể có ích hoặc không, cảm ơn đã ghé qua."
 }

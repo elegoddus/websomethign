@@ -43,5 +43,7 @@
   "profile.logout": "Logout",
   "profile.update": "Update",
   "profile.updating": "Updating...",
-  "profile.success": "Profile updated successfully!"
+  "profile.success": "Profile updated successfully!",
+  "services.title": "Web Features",
+  "services.desc": "Here are some random features added impulsively by the dev, might be useful or not. Thanks for visiting."
 }

@@ -109,7 +109,7 @@ export default function Home() {
             className="inline-flex items-center justify-center gap-2 px-8 py-4 text-sm font-medium text-foreground/70 hover:text-foreground transition-colors glass border border-foreground/10 rounded-full hover:bg-foreground/5"
           >
             <Calendar className="w-4 h-4 text-blue-400" />
-            Tính Năng Web
+            {t("services.title") || "Tính Năng Web"}
           </Link>
         </motion.div>
       </div>

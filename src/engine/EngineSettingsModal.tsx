@@ -162,7 +162,7 @@ export function EngineSettingsModal({ isOpen, onClose }: { isOpen: boolean; onCl
                     onChange={(e) => setGlobalFontSize(parseInt(e.target.value))}
                     className={`w-full h-2 rounded-lg appearance-none cursor-pointer ${isSketch ? "bg-foreground/20 accent-blue-500" : "bg-[#3a3a45] accent-[#55ff55]"}`} 
                   />
-                  <p className={`text-[10px] mt-2 uppercase tracking-wider ${isSketch ? "text-foreground/50" : "text-[#666677]"}`}>
+                  <p className={`text-xs mt-3 uppercase tracking-wider ${isSketch ? "text-foreground/60" : "text-[#888899]"}`}>
                     Điều chỉnh kích thước tổng thể của trang web
                   </p>
                 </div>
@@ -186,7 +186,7 @@ export function EngineSettingsModal({ isOpen, onClose }: { isOpen: boolean; onCl
                   </button>
                 ))}
               </div>
-              <p className={`text-[10px] text-center mt-3 uppercase tracking-wider ${isSketch ? "text-foreground/50" : "text-[#666677]"}`}>
+              <p className={`text-xs text-center mt-4 uppercase tracking-wider ${isSketch ? "text-foreground/60" : "text-[#888899]"}`}>
                 Lower graphics if experiencing lag
               </p>
             </div>

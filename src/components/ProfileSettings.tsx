@@ -114,7 +114,7 @@ export default function ProfileSettings({
               
               <label className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer transition-opacity">
                 <Camera className="w-6 h-6 text-foreground mb-1" />
-                <span className="text-[10px] text-foreground font-medium text-center px-2">Avatar<br/>(Image/Video {"<"}5MB)</span>
+                <span className="text-xs text-foreground font-medium text-center px-2">Avatar<br/>(Image/Video {"<"}5MB)</span>
                 <input type="file" accept="image/*,video/mp4,video/webm" className="hidden" onChange={handleAvatarUpload} disabled={uploading} />
               </label>
             </div>
@@ -140,7 +140,7 @@ export default function ProfileSettings({
                   className="w-full pl-10 pr-4 py-3 bg-foreground/5 border border-foreground/10 rounded-xl text-foreground/50 cursor-not-allowed"
                 />
               </div>
-              <p className="text-[10px] text-foreground/30 ml-1 mt-1">{t("profile.email_desc")}</p>
+              <p className="text-xs text-foreground/40 ml-1 mt-2">{t("profile.email_desc")}</p>
             </div>
 
             <div className="space-y-1">
