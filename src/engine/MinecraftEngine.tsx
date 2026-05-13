@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { AtomicCanvas } from "@/components/themes/AtomicCanvas";
 
 // --- RESOURCE PACKS ---
 export type ResourcePack = "default" | "sketch";
@@ -15,18 +16,6 @@ const ResourcePackContext = createContext<ResourcePackContextType>({
   setActivePack: () => {},
 });
 
-// --- SHADERS ---
-export type ShaderConfig = "ocean" | "matrix" | "off";
-
-interface ShaderContextType {
-  activeShader: ShaderConfig;
-  setActiveShader: (shader: ShaderConfig) => void;
-}
-
-const ShaderContext = createContext<ShaderContextType>({
-  activeShader: "off",
-  setActiveShader: () => {},
-});
 
 // --- AUDIO ---
 export interface AudioConfig {
@@ -75,7 +64,6 @@ const UIContext = createContext<UIContextType>({
 // --- PROVIDER ---
 export function MinecraftEngineProvider({ children }: { children: React.ReactNode }) {
   const [activePack, setPackState] = useState<ResourcePack>("default");
-  const [activeShader, setShaderState] = useState<ShaderConfig>("off");
   const [audioConfig, setAudioConfigState] = useState<AudioConfig>({ master: 100, music: 100, sfx: 100 });
   const [sketchConfig, setSketchConfigState] = useState<SketchConfig>({ wiggleStrength: 1.5, borderWidth: 3 });
   const [globalFontSize, setGlobalFontSizeState] = useState<number>(16);
@@ -91,10 +79,7 @@ export function MinecraftEngineProvider({ children }: { children: React.ReactNod
       document.body.setAttribute("data-resource-pack", "default");
     }
 
-    const savedShader = localStorage.getItem("mc-shader") as ShaderConfig;
-    if (savedShader && (savedShader === "ocean" || savedShader === "matrix" || savedShader === "off")) {
-      setShaderState(savedShader);
-    }
+
 
     const savedAudio = localStorage.getItem("mc-audio");
     if (savedAudio) {
@@ -149,10 +134,7 @@ export function MinecraftEngineProvider({ children }: { children: React.ReactNod
     document.body.setAttribute("data-resource-pack", pack);
   };
 
-  const setActiveShader = (shader: ShaderConfig) => {
-    setShaderState(shader);
-    localStorage.setItem("mc-shader", shader);
-  };
+
 
   const setAudioConfig = (config: AudioConfig) => {
     setAudioConfigState(config);
@@ -176,7 +158,6 @@ export function MinecraftEngineProvider({ children }: { children: React.ReactNod
   return (
     <UIContext.Provider value={{ globalFontSize, setGlobalFontSize }}>
       <ResourcePackContext.Provider value={{ activePack, setActivePack }}>
-        <ShaderContext.Provider value={{ activeShader, setActiveShader }}>
           <AudioContext.Provider value={{ audio: audioConfig, setAudio: setAudioConfig }}>
             <SketchContext.Provider value={{ sketchConfig, setSketchConfig }}>
               {activePack === "sketch" && (
@@ -205,10 +186,10 @@ export function MinecraftEngineProvider({ children }: { children: React.ReactNod
                   </defs>
                 </svg>
               )}
+              {activePack === "default" && <AtomicCanvas />}
               {children}
             </SketchContext.Provider>
           </AudioContext.Provider>
-        </ShaderContext.Provider>
       </ResourcePackContext.Provider>
     </UIContext.Provider>
   );
@@ -216,7 +197,6 @@ export function MinecraftEngineProvider({ children }: { children: React.ReactNod
 
 // --- HOOKS ---
 export const useResourcePack = () => useContext(ResourcePackContext);
-export const useShader = () => useContext(ShaderContext);
 export const useAudio = () => useContext(AudioContext);
 export const useSketchConfig = () => useContext(SketchContext);
 export const useUI = () => useContext(UIContext);

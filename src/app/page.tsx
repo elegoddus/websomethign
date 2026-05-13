@@ -71,7 +71,8 @@ export default function Home() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.1, ease: "easeOut" }}
-          className="text-5xl md:text-7xl font-bold tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-foreground to-foreground/40 mb-4"
+          className="atomic-target text-5xl md:text-7xl font-bold tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-foreground to-foreground/40 mb-4"
+          data-value={`${t("home.title.1")} ${t("home.title.2")}`}
         >
           {t("home.title.1")} <br className="hidden md:block" />
           {t("home.title.2")}

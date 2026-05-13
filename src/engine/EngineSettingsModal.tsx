@@ -3,12 +3,11 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Blocks, Sparkles, Volume2, PencilRuler, Monitor } from "lucide-react";
-import { useResourcePack, useShader, useAudio, useSketchConfig, useUI } from "@/engine/MinecraftEngine";
+import { useResourcePack, useAudio, useSketchConfig, useUI } from "@/engine/MinecraftEngine";
 import { usePerformance } from "@/context/PerformanceProvider";
 
 export function EngineSettingsModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const { activePack, setActivePack } = useResourcePack();
-  const { activeShader, setActiveShader } = useShader();
   const { level, setLevel } = usePerformance();
   const { audio, setAudio } = useAudio();
   const { sketchConfig, setSketchConfig } = useSketchConfig();
@@ -73,75 +72,42 @@ export function EngineSettingsModal({ isOpen, onClose }: { isOpen: boolean; onCl
               </div>
             </div>
 
-            {/* Shaders OR Sketch Effects */}
-            <div className={`p-4 rounded-md border-2 ${isSketch ? "bg-foreground/5 border-foreground/20" : "bg-black/30 border-[#2a2a35]"}`}>
-              {isSketch ? (
-                <>
-                  <div className="flex items-center gap-2 mb-4 text-foreground/70">
-                    <PencilRuler className="w-5 h-5" />
-                    <h3 className="uppercase font-bold tracking-wider">Hiệu ứng nét vẽ</h3>
-                  </div>
-                  
-                  <div className="space-y-5">
-                    <div>
-                      <div className="flex justify-between text-xs font-bold uppercase mb-1">
-                        <span className="text-foreground/70">Độ Rung (Wiggle)</span>
-                        <span className="text-blue-500">{sketchConfig.wiggleStrength.toFixed(1)}</span>
-                      </div>
-                      <input 
-                        type="range" min="0" max="4" step="0.5"
-                        value={sketchConfig.wiggleStrength} 
-                        onChange={(e) => setSketchConfig({ ...sketchConfig, wiggleStrength: parseFloat(e.target.value) })}
-                        className="w-full h-2 bg-foreground/20 rounded-lg appearance-none cursor-pointer accent-blue-500" 
-                      />
+            {/* Sketch Effects */}
+            {isSketch && (
+              <div className={`p-4 rounded-md border-2 bg-foreground/5 border-foreground/20`}>
+                <div className="flex items-center gap-2 mb-4 text-foreground/70">
+                  <PencilRuler className="w-5 h-5" />
+                  <h3 className="uppercase font-bold tracking-wider">Hiệu ứng nét vẽ</h3>
+                </div>
+                
+                <div className="space-y-5">
+                  <div>
+                    <div className="flex justify-between text-xs font-bold uppercase mb-1">
+                      <span className="text-foreground/70">Độ Rung (Wiggle)</span>
+                      <span className="text-blue-500">{sketchConfig.wiggleStrength.toFixed(1)}</span>
                     </div>
-                    <div>
-                      <div className="flex justify-between text-xs font-bold uppercase mb-1">
-                        <span className="text-foreground/70">Độ Dày Viền</span>
-                        <span className="text-blue-500">{sketchConfig.borderWidth}px</span>
-                      </div>
-                      <input 
-                        type="range" min="1" max="5" step="1"
-                        value={sketchConfig.borderWidth} 
-                        onChange={(e) => setSketchConfig({ ...sketchConfig, borderWidth: parseInt(e.target.value) })}
-                        className="w-full h-2 bg-foreground/20 rounded-lg appearance-none cursor-pointer accent-blue-500" 
-                      />
+                    <input 
+                      type="range" min="0" max="4" step="0.5"
+                      value={sketchConfig.wiggleStrength} 
+                      onChange={(e) => setSketchConfig({ ...sketchConfig, wiggleStrength: parseFloat(e.target.value) })}
+                      className="w-full h-2 bg-foreground/20 rounded-lg appearance-none cursor-pointer accent-blue-500" 
+                    />
+                  </div>
+                  <div>
+                    <div className="flex justify-between text-xs font-bold uppercase mb-1">
+                      <span className="text-foreground/70">Độ Dày Viền</span>
+                      <span className="text-blue-500">{sketchConfig.borderWidth}px</span>
                     </div>
+                    <input 
+                      type="range" min="1" max="5" step="1"
+                      value={sketchConfig.borderWidth} 
+                      onChange={(e) => setSketchConfig({ ...sketchConfig, borderWidth: parseInt(e.target.value) })}
+                      className="w-full h-2 bg-foreground/20 rounded-lg appearance-none cursor-pointer accent-blue-500" 
+                    />
                   </div>
-                </>
-              ) : (
-                <>
-                  <div className="flex items-center gap-2 mb-4 text-[#a0a0b0]">
-                    <Sparkles className="w-5 h-5" />
-                    <h3 className="uppercase font-bold tracking-wider">Shaders</h3>
-                  </div>
-                  
-                  <div className="space-y-3">
-                    <button 
-                      onClick={() => setActiveShader("ocean")}
-                      className={`w-full text-left px-4 py-3 border-2 transition-all font-bold uppercase text-sm
-                        ${activeShader === "ocean" ? "border-[#55ff55] bg-[#55ff55]/10 text-[#55ff55]" : "border-[#3a3a45] hover:border-[#555566] text-[#a0a0b0]"}`}
-                    >
-                      OceanSpace 3D
-                    </button>
-                    <button 
-                      onClick={() => setActiveShader("matrix")}
-                      className={`w-full text-left px-4 py-3 border-2 transition-all font-bold uppercase text-sm
-                        ${activeShader === "matrix" ? "border-[#55ff55] bg-[#55ff55]/10 text-[#55ff55]" : "border-[#3a3a45] hover:border-[#555566] text-[#a0a0b0]"}`}
-                    >
-                      Matrix Rain (WIP)
-                    </button>
-                    <button 
-                      onClick={() => setActiveShader("off")}
-                      className={`w-full text-left px-4 py-3 border-2 transition-all font-bold uppercase text-sm
-                        ${activeShader === "off" ? "border-[#ff5555] bg-[#ff5555]/10 text-[#ff5555]" : "border-[#3a3a45] hover:border-[#555566] text-[#a0a0b0]"}`}
-                    >
-                      Shaders: OFF
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
+                </div>
+              </div>
+            )}
 
             {/* General UI Settings */}
             <div className={`md:col-span-2 p-4 rounded-md border-2 ${isSketch ? "bg-foreground/5 border-foreground/20" : "bg-black/30 border-[#2a2a35]"}`}>

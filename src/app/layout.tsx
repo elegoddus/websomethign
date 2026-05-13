@@ -6,8 +6,6 @@ import { MinecraftEngineProvider } from "@/engine/MinecraftEngine";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { PerformanceProvider } from "@/context/PerformanceProvider";
 import Navbar from "@/components/navbar";
-import { ShaderRenderer } from "@/engine/shaders/ShaderRenderer";
-
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -49,7 +47,6 @@ export default function RootLayout({
               disableTransitionOnChange
             >
               <MinecraftEngineProvider>
-                <ShaderRenderer />
                 <Navbar />
                 <div className="pt-20 flex-grow flex flex-col">
                   {children}

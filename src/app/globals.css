@@ -42,19 +42,26 @@
     font-size: var(--base-font-size, 16px);
   }
 
-  /* DEFAULT THEME: Sharp, minimal, no 3D */
+  /* DEFAULT THEME: Sharp, minimal, no 3D, Atomic Grid */
   body[data-resource-pack="default"] {
     --background: #f4f4f5;
     --foreground: #09090b;
-    --border: #d4d4d8;
-    background-image: none !important;
+    --border: rgba(0, 0, 0, 0.05);
+    --grid-size: 50px;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px) !important;
+    background-size: var(--grid-size) var(--grid-size) !important;
+    background-position: center center !important;
   }
   
   .dark body[data-resource-pack="default"] {
-    --background: #09090b;
-    --foreground: #fafafa;
-    --border: #27272a;
-    background-image: none !important;
+    --background: #000000;
+    --foreground: #ffffff;
+    --border: rgba(255, 255, 255, 0.1);
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px) !important;
   }
 
   body[data-resource-pack="default"] .glass,
