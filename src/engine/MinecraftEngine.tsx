@@ -24,7 +24,7 @@ interface ShaderContextType {
 }
 
 const ShaderContext = createContext<ShaderContextType>({
-  activeShader: "ocean",
+  activeShader: "off",
   setActiveShader: () => {},
 });
 
@@ -75,7 +75,7 @@ const UIContext = createContext<UIContextType>({
 // --- PROVIDER ---
 export function MinecraftEngineProvider({ children }: { children: React.ReactNode }) {
   const [activePack, setPackState] = useState<ResourcePack>("default");
-  const [activeShader, setShaderState] = useState<ShaderConfig>("ocean");
+  const [activeShader, setShaderState] = useState<ShaderConfig>("off");
   const [audioConfig, setAudioConfigState] = useState<AudioConfig>({ master: 100, music: 100, sfx: 100 });
   const [sketchConfig, setSketchConfigState] = useState<SketchConfig>({ wiggleStrength: 1.5, borderWidth: 3 });
   const [globalFontSize, setGlobalFontSizeState] = useState<number>(16);

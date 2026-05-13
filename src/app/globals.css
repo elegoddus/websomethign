@@ -42,6 +42,45 @@
     font-size: var(--base-font-size, 16px);
   }
 
+  /* DEFAULT THEME: Sharp, minimal, no 3D */
+  body[data-resource-pack="default"] {
+    --background: #f4f4f5;
+    --foreground: #09090b;
+    --border: #d4d4d8;
+    background-image: none !important;
+  }
+  
+  .dark body[data-resource-pack="default"] {
+    --background: #09090b;
+    --foreground: #fafafa;
+    --border: #27272a;
+    background-image: none !important;
+  }
+
+  body[data-resource-pack="default"] .glass,
+  body[data-resource-pack="default"] button,
+  body[data-resource-pack="default"] input,
+  body[data-resource-pack="default"] textarea,
+  body[data-resource-pack="default"] .rounded-md,
+  body[data-resource-pack="default"] .rounded-lg,
+  body[data-resource-pack="default"] .rounded-xl,
+  body[data-resource-pack="default"] .rounded-2xl,
+  body[data-resource-pack="default"] .rounded-3xl {
+    border-radius: 0 !important;
+  }
+
+  /* Keep avatars and specific circles round even in default theme */
+  body[data-resource-pack="default"] .rounded-full {
+    border-radius: 9999px !important;
+  }
+
+  /* Make default buttons and inputs very simple and flat */
+  body[data-resource-pack="default"] .glass {
+    box-shadow: none !important;
+    border: 1px solid var(--border) !important;
+    background: var(--background) !important;
+  }
+
   body[data-resource-pack="sketch"] {
     --background: #fdfbf7;
     --border: #333333;

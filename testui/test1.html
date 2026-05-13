@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hiệu Ứng Phân Rã Chữ - Tối Ưu Hiệu Năng</title>
+    <style>
+        :root {
+            --bg-color: #000000;
+            --text-color: #ffffff;
+            --grid-color: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-image:
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 50px 50px;
+            background-position: center center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="particle-canvas"></canvas>
+
+    <script>
+        const config = {
+            text: 'PHÂN RÃ',
+            textColor: '#ffffff',
+            particleSize: 1.8, // Tăng nhẹ kích thước hạt
+            particleColor: '#ffffff',
+            particleGap: 4,    // Tăng gap để giảm số lượng hạt (tối ưu cực mạnh)
+            mouseRadius: 100,
+            mouseStrength: 2
+        };
+
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d', { alpha: true });
+
+        let particles = [];
+        let mouse = { x: -1000, y: -1000 }; // Đặt ra ngoài màn hình ban đầu
+        const mouseRadiusSq = config.mouseRadius * config.mouseRadius; // Tính trước bình phương bán kính
+
+        window.addEventListener('mousemove', (event) => {
+            mouse.x = event.x;
+            mouse.y = event.y;
+        });
+
+        window.addEventListener('mouseout', () => {
+            mouse.x = -1000;
+            mouse.y = -1000;
+        });
+
+        class Particle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.originX = x;
+                this.originY = y;
+                this.size = config.particleSize;
+                this.vx = 0;
+                this.vy = 0;
+                this.opacity = 1;
+            }
+
+            draw() {
+                ctx.globalAlpha = this.opacity;
+                // Tối ưu 1: Dùng fillRect thay vì arc
+                // Tối ưu 2: Làm tròn tọa độ bằng toán tử bitwise (| 0)
+                ctx.fillRect((this.x | 0), (this.y | 0), this.size, this.size);
+            }
+
+            update() {
+                const dx = mouse.x - this.x;
+                const dy = mouse.y - this.y;
+
+                // Tối ưu 3: So sánh bình phương khoảng cách trước khi dùng căn bậc 2
+                const distSq = dx * dx + dy * dy;
+
+                if (distSq < mouseRadiusSq) {
+                    const distance = Math.sqrt(distSq); // Chỉ tính căn bậc 2 khi cần thiết
+                    const forceDirectionX = dx / distance;
+                    const forceDirectionY = dy / distance;
+                    const force = (config.mouseRadius - distance) / config.mouseRadius;
+                    const directionX = forceDirectionX * force * config.mouseStrength;
+                    const directionY = forceDirectionY * force * config.mouseStrength;
+
+                    this.vx = -directionX;
+                    this.vy = -directionY;
+                }
+
+                // Lực ma sát
+                this.vx *= 0.95;
+                this.vy *= 0.95;
+
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Lực hút về
+                const dxOrigin = this.originX - this.x;
+                const dyOrigin = this.originY - this.y;
+                this.x += dxOrigin * 0.05;
+                this.y += dyOrigin * 0.05;
+
+                // Độ mờ
+                const distanceOriginSq = dxOrigin * dxOrigin + dyOrigin * dyOrigin;
+                this.opacity = Math.max(0, 1 - Math.sqrt(distanceOriginSq) / 100);
+            }
+        }
+
+        function createParticles() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const baseSize = window.innerWidth * 0.1;
+            const fontSize = Math.max(60, Math.min(baseSize, 180));
+
+            ctx.fillStyle = config.textColor;
+            ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            ctx.fillText(config.text, canvas.width / 2, canvas.height / 2);
+
+            // Cố định vùng cần quét pixel để không phải quét toàn bộ màn hình
+            const textMetrics = ctx.measureText(config.text);
+            const textWidth = textMetrics.width;
+            const startX = Math.max(0, (canvas.width / 2) - (textWidth / 2) - 50);
+            const endX = Math.min(canvas.width, (canvas.width / 2) + (textWidth / 2) + 50);
+            const startY = Math.max(0, (canvas.height / 2) - fontSize);
+            const endY = Math.min(canvas.height, (canvas.height / 2) + fontSize);
+
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            particles = [];
+
+            // Tối ưu 4: Chỉ quét trong khu vực có chữ
+            for (let y = startY; y < endY; y += config.particleGap) {
+                for (let x = startX; x < endX; x += config.particleGap) {
+                    const index = ((y | 0) * canvas.width + (x | 0)) * 4;
+                    const alpha = imageData.data[index + 3];
+                    if (alpha > 128) {
+                        particles.push(new Particle(x, y));
+                    }
+                }
+            }
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Đặt màu fillStyle 1 lần duy nhất bên ngoài vòng lặp
+            ctx.fillStyle = config.particleColor;
+
+            // Dùng vòng lặp for truyền thống nhanh hơn forEach một chút
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+            }
+        }
+
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            // Chỉ vẽ lại sau khi người dùng dừng thay đổi kích thước cửa sổ
+            resizeTimer = setTimeout(createParticles, 200);
+        });
+
+        window.addEventListener('load', () => {
+            createParticles();
+            animate();
+        });
+    </script>
+</body>
+
+</html>

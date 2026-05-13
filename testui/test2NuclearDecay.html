@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hiệu Ứng Quỹ Đạo Hạt Nhân</title>
+    <style>
+        :root {
+            --bg-color: #000000;
+            --text-color: #ffffff;
+            --grid-color: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-image:
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 50px 50px;
+            background-position: center center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="particle-canvas"></canvas>
+
+    <script>
+        const config = {
+            text: 'HẠT NHÂN',
+            textColor: '#ffffff',
+            particleSize: 1.5, // Kích thước hạt nhỏ gọn
+            particleColor: '#ffffff',
+            particleGap: 3,    // Giảm gap để các hạt liên kết chặt và dày đặc hơn
+            mouseRadius: 150,  // Tăng vùng ảnh hưởng để thấy rõ quỹ đạo bay
+            repulsionStrength: 1.5, // Lực đẩy ra xa
+            orbitStrength: 5.0      // Lực xoáy tạo quỹ đạo vòng cung
+        };
+
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d', { alpha: true });
+
+        let particles = [];
+        let mouse = { x: -1000, y: -1000 };
+        const mouseRadiusSq = config.mouseRadius * config.mouseRadius;
+
+        window.addEventListener('mousemove', (event) => {
+            mouse.x = event.x;
+            mouse.y = event.y;
+        });
+
+        window.addEventListener('mouseout', () => {
+            mouse.x = -1000;
+            mouse.y = -1000;
+        });
+
+        class Particle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.originX = x;
+                this.originY = y;
+                this.size = config.particleSize;
+                this.vx = 0;
+                this.vy = 0;
+                this.opacity = 1;
+            }
+
+            draw() {
+                ctx.globalAlpha = this.opacity;
+                ctx.fillRect((this.x | 0), (this.y | 0), this.size, this.size);
+            }
+
+            update() {
+                const dx = mouse.x - this.x;
+                const dy = mouse.y - this.y;
+                const distSq = dx * dx + dy * dy;
+
+                if (distSq < mouseRadiusSq) {
+                    const distance = Math.sqrt(distSq);
+                    const force = (config.mouseRadius - distance) / config.mouseRadius;
+
+                    // Vector hướng trực tiếp từ hạt đến chuột
+                    const dirX = dx / distance;
+                    const dirY = dy / distance;
+
+                    // Vector đẩy ra xa (ngược hướng với chuột)
+                    const repelX = -dirX;
+                    const repelY = -dirY;
+
+                    // Vector tiếp tuyến để tạo quỹ đạo xoay (Vuông góc với hướng đẩy)
+                    // Đổi chỗ x, y và đảo dấu 1 bên để tạo góc 90 độ
+                    const orbitX = -dirY;
+                    const orbitY = dirX;
+
+                    // Cộng gộp lực đẩy và lực xoáy
+                    this.vx += (repelX * config.repulsionStrength + orbitX * config.orbitStrength) * force;
+                    this.vy += (repelY * config.repulsionStrength + orbitY * config.orbitStrength) * force;
+                }
+
+                // Lực ma sát (giúp quỹ đạo mượt mà, không bị văng quá xa)
+                this.vx *= 0.92;
+                this.vy *= 0.92;
+
+                // Áp dụng vận tốc vào tọa độ
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Lực đàn hồi: Hút hạt về lại vị trí gốc ban đầu
+                const dxOrigin = this.originX - this.x;
+                const dyOrigin = this.originY - this.y;
+
+                // Thêm một chút vận tốc về hướng gốc để kéo hạt về
+                this.vx += dxOrigin * 0.04;
+                this.vy += dyOrigin * 0.04;
+
+                // Hiệu ứng mờ dần khi bay quá xa
+                const distanceOriginSq = dxOrigin * dxOrigin + dyOrigin * dyOrigin;
+                this.opacity = Math.max(0.1, 1 - Math.sqrt(distanceOriginSq) / 150);
+            }
+        }
+
+        function createParticles() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const baseSize = window.innerWidth * 0.12;
+            const fontSize = Math.max(80, Math.min(baseSize, 200));
+
+            ctx.fillStyle = config.textColor;
+            ctx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            ctx.fillText(config.text, canvas.width / 2, canvas.height / 2);
+
+            const textMetrics = ctx.measureText(config.text);
+            const textWidth = textMetrics.width;
+            const startX = Math.max(0, (canvas.width / 2) - (textWidth / 2) - 50);
+            const endX = Math.min(canvas.width, (canvas.width / 2) + (textWidth / 2) + 50);
+            const startY = Math.max(0, (canvas.height / 2) - fontSize);
+            const endY = Math.min(canvas.height, (canvas.height / 2) + fontSize);
+
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            particles = [];
+
+            for (let y = startY; y < endY; y += config.particleGap) {
+                for (let x = startX; x < endX; x += config.particleGap) {
+                    const index = ((y | 0) * canvas.width + (x | 0)) * 4;
+                    const alpha = imageData.data[index + 3];
+                    if (alpha > 128) {
+                        particles.push(new Particle(x, y));
+                    }
+                }
+            }
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = config.particleColor;
+
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+            }
+        }
+
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(createParticles, 200);
+        });
+
+        window.addEventListener('load', () => {
+            createParticles();
+            animate();
+        });
+    </script>
+</body>
+
+</html>
